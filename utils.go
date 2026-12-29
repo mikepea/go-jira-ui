@@ -141,15 +141,15 @@ func runJiraCmdRank(ticketId, targetId string, order jira.RankOrder) {
 	}
 }
 
-func findTicketIdInString(line string) string {
-	re := regexp.MustCompile(`[A-Z]{2,12}-[0-9]{1,6}`)
-	re_too_long := regexp.MustCompile(`[A-Z]{13}-[0-9]{1,6}`)
+// Match a complete project key so an invalid prefix cannot yield a different ticket.
+var ticketIDPattern = regexp.MustCompile(`(?:^|[^A-Z0-9_])([A-Z][A-Z0-9_]{1,11}-[0-9]{1,6})(?:$|[^0-9])`)
 
-	if re_too_long.MatchString(line) {
+func findTicketIdInString(line string) string {
+	match := ticketIDPattern.FindStringSubmatch(line)
+	if match == nil {
 		return ""
 	}
-
-	return strings.TrimSpace(re.FindString(line))
+	return match[1]
 }
 
 func runJiraQuery(query string) (interface{}, error) {
