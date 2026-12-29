@@ -112,3 +112,19 @@ func TestWrapText(t *testing.T) {
 		}
 	}
 }
+
+func TestExtendedTicketIdInString(t *testing.T) {
+	for _, tc := range []struct{ line, want string }{
+		{"relates: AB_12CD-34[Done]", "AB_12CD-34"},
+		{"(A1-7)", "A1-7"},
+		{"ABC_DEF-23 and XY-45", "ABC_DEF-23"},
+		{"9BAD-1", ""},
+		{"_BAD-1", ""},
+		{"AB-1234567", ""},
+		{"TOOLONGPROJECT-1 then OK_1-2", "OK_1-2"},
+	} {
+		if got := findTicketIdInString(tc.line); got != tc.want {
+			t.Errorf("findTicketIdInString(%q) = %q, want %q", tc.line, got, tc.want)
+		}
+	}
+}
